@@ -3,6 +3,19 @@
 //class, nameSpace
 using namespace std;
 
+int monState(int i)
+{
+	if (i == 0)
+	{
+		cout << "몬스터의 공격 시도!" << endl;
+	}
+	if (i == 1)
+	{
+		cout << "몬스터는 방어 자세를 취했습니다." << endl;
+	}
+	return i;
+}
+
 int main()
 {
 	int PlayerHp = 100;
@@ -21,19 +34,49 @@ int main()
 
 		cin >> Type;
 
+		int MonResult = rand() % 2;
+
+		monState(MonResult);
 
 		float playerPercent = (float)(rand() % 100 + 1) / 100.0f;
 		float monsterPercent = (float)(rand() % 100 + 1) / 100.0f;
+
+		//float additiveEffect = 0.0f; == reduceRate와 같은거임
+
+		float PlayerDamage = PlayerAttack * playerPercent;
+		float MonsterDamage = MonsterAttack * monsterPercent;
 		
-		if (Type == 1)
+		if (Type == 1)//플레이어 공격
 		{
-			MonsterHp -= (int)(PlayerAttack * playerPercent);
-			PlayerHp -= (int)(MonsterAttack * monsterPercent);
+			cout << "플레이어의 공격시도!  적에게" << (int)PlayerDamage << "의 데미지를 입혔습니다." << endl;
+			if (MonResult == 0) //몬스터 공격,
+			{
+				MonsterHp -= (int)PlayerDamage;
+				PlayerHp -= (int)MonsterDamage;
+				
+				cout << "몬스터의 공격시도!  적에게" << (int)MonsterDamage << "의 데미지를 입혔습니다." << endl;
+			}
+			else //몬스터 수비
+			{
+				MonsterHp -= (int)(PlayerDamage * (1 - ReduceRate));
+			}	
 		}
 		else if (Type == 2)
 		{
-			MonsterHp -= (int)((PlayerAttack * playerPercent) * (1 - ReduceRate));
-			PlayerHp -= (int)((MonsterAttack * monsterPercent) * (1 - ReduceRate));
+			cout << "플레이어의 방어시도!" << endl;
+			if (MonResult == 0)
+			{
+				PlayerHp -= (int)((MonsterAttack * monsterPercent) * (1 - ReduceRate));
+			}
+			else
+			{
+				cout << "아무일도 일어나지 않았다." << endl;
+			}		
+		}
+		else
+		{
+			cout << "다시 입력하세요" << endl;
+			continue;
 		}
 
 		//삼항연산자
@@ -58,6 +101,8 @@ int main()
 			cout << "무승부" << endl;
 		}
  	}
-	
 	return 0;
 }
+
+
+
